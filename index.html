@@ -1,0 +1,627 @@
+﻿<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>加班費暨補休試算表｜全薪基準｜夜間加成2/5</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, 'Noto Sans', system-ui, sans-serif;
+        }
+        body {
+            background: #eef2f7;
+            margin: 24px;
+            display: flex;
+            justify-content: center;
+        }
+        .app-container {
+            max-width: 1500px;
+            width: 100%;
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.08);
+            padding: 24px 28px;
+        }
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin: 0 0 8px 0;
+            color: #1f3b4c;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        h1 small {
+            font-size: 0.8rem;
+            background: #e1ebf3;
+            padding: 4px 12px;
+            border-radius: 40px;
+            color: #2a577b;
+            font-weight: normal;
+        }
+        .flex-layout {
+            display: flex;
+            gap: 28px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+        /* 左側薪資面板 */
+        .salary-panel {
+            flex: 0 0 320px;
+            background: #fafcff;
+            border-radius: 24px;
+            border: 1px solid #dee8f0;
+            padding: 20px;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.02);
+        }
+        .salary-panel h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin: 0 0 16px 0;
+            color: #1e4a6e;
+            border-left: 4px solid #2b7a4b;
+            padding-left: 12px;
+        }
+        .input-group {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .input-group label {
+            font-weight: 500;
+            color: #2c3f55;
+            font-size: 0.9rem;
+        }
+        .input-group input {
+            width: 130px;
+            padding: 8px 12px;
+            border: 1px solid #cbdbe2;
+            border-radius: 20px;
+            text-align: right;
+            font-size: 0.9rem;
+            background: white;
+            transition: 0.1s;
+        }
+        .input-group input:focus {
+            border-color: #3f8c6b;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(63,140,107,0.2);
+        }
+        .summary-card {
+            background: #e5f0f7;
+            border-radius: 20px;
+            padding: 16px;
+            margin: 20px 0 24px 0;
+        }
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1rem;
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+        .summary-row .value {
+            background: white;
+            padding: 4px 18px;
+            border-radius: 40px;
+            font-weight: 700;
+            color: #1e5631;
+        }
+        .minutes-converter {
+            background: #f4f9fe;
+            border-radius: 20px;
+            padding: 14px 16px;
+            margin-top: 12px;
+            border: 1px solid #cde0ed;
+        }
+        .minutes-converter h4 {
+            margin: 0 0 12px 0;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #0059b3;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .time-input-row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+        .time-box {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: white;
+            padding: 6px 12px;
+            border-radius: 40px;
+            border: 1px solid #cbdbe2;
+        }
+        .time-box input {
+            width: 60px;
+            border: none;
+            text-align: center;
+            font-size: 1rem;
+            font-weight: 500;
+            padding: 6px 0;
+        }
+        .time-box input:focus {
+            outline: none;
+        }
+        .minute-result {
+            font-size: 0.9rem;
+            background: #eef2fa;
+            padding: 6px 12px;
+            border-radius: 30px;
+            color: #014d7a;
+        }
+        hr {
+            margin: 16px 0;
+            border: none;
+            border-top: 1px solid #cbdde9;
+        }
+        /* 右側表格 */
+        .table-panel {
+            flex: 1;
+            min-width: 0;
+            background: white;
+            border-radius: 24px;
+            border: 1px solid #e2eaf1;
+            overflow: auto;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+        }
+        .table-panel h3 {
+            margin: 0;
+            padding: 18px 20px;
+            background: #f0f6fc;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #1e4a6e;
+            border-bottom: 1px solid #cde0ed;
+        }
+        .table-wrapper {
+            max-height: 650px;
+            overflow-y: auto;
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            min-width: 1000px;
+        }
+        th {
+            background: #e3edf6;
+            color: #103a54;
+            font-weight: 700;
+            padding: 14px 8px;
+            white-space: nowrap;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            border-bottom: 2px solid #b9cfdf;
+        }
+        td {
+            padding: 12px 8px;
+            border-bottom: 1px solid #e3edf4;
+            vertical-align: middle;
+        }
+        .rate-badge, .extra-badge, .comp-badge {
+            font-weight: 600;
+            display: inline-block;
+            background: #fef5e7;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+        .hours-input {
+            width: 85px;
+            padding: 6px 10px;
+            border: 1px solid #bccddb;
+            border-radius: 30px;
+            text-align: right;
+            font-size: 0.85rem;
+        }
+        .amount-value {
+            font-weight: 700;
+            background: #e1f5e8;
+            padding: 4px 12px;
+            border-radius: 30px;
+            display: inline-block;
+            min-width: 80px;
+            text-align: center;
+        }
+        .comp-amount {
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #2b6e4c;
+            background: #eef9f0;
+            padding: 4px 8px;
+            border-radius: 20px;
+            margin-top: 5px;
+            display: inline-block;
+        }
+        .comp-cell-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+        .note-legend {
+            font-size: 0.7rem;
+            color: #6b8aa8;
+            margin-top: 10px;
+            text-align: right;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <h1>🧾 加班費暨補休試算表 <small>全薪 / 240 × 倍率 × 時數</small></h1>
+    <div class="flex-layout">
+        <!-- 左側：薪資津貼 + 補休分鐘轉換 -->
+        <div class="salary-panel">
+            <h3>📌 薪資構成 (可編輯)</h3>
+            <div class="input-group">
+                <label>職等薪</label>
+                <input type="number" id="gradePay" value="300" step="1">
+            </div>
+            <div class="input-group">
+                <label>職位薪</label>
+                <input type="number" id="positionPay" value="500" step="1">
+            </div>
+            <div class="input-group">
+                <label>交通津貼</label>
+                <input type="number" id="transport" value="0" step="1">
+            </div>
+            <div class="input-group">
+                <label>執照津貼</label>
+                <input type="number" id="license" value="0" step="1">
+            </div>
+            <div class="input-group">
+                <label>修護加給</label>
+                <input type="number" id="maintenance" value="0" step="1">
+            </div>
+            <div class="input-group">
+                <label>免稅伙食津貼</label>
+                <input type="number" id="mealTaxFree" value="3000" step="1">
+            </div>
+            <div class="input-group">
+                <label>應稅伙食津貼</label>
+                <input type="number" id="mealTaxable" value="2000" step="1">
+            </div>
+            <div class="input-group">
+                <label>地勤津貼(一)</label>
+                <input type="number" id="ground1" value="5000" step="1">
+            </div>
+            <div class="input-group">
+                <label>地勤津貼(二)</label>
+                <input type="number" id="ground2" value="10000" step="1">
+            </div>
+            <hr>
+            <div class="summary-card">
+                <div class="summary-row">
+                    <span>🔹 底薪 (職等薪+職位薪)</span>
+                    <span class="value" id="baseSalaryDisplay">800</span>
+                </div>
+                <div class="summary-row">
+                    <span>💰 應發金額 (全薪)</span>
+                    <span class="value" id="totalSalaryDisplay">20800</span>
+                </div>
+            </div>
+
+            <!-- 加班分鐘數轉換器 (補休分鐘 → 補休金額) -->
+            <div class="minutes-converter">
+                <h4>⏱️ 補休分鐘轉換</h4>
+                <div class="time-input-row">
+                    <div class="time-box">
+                        <span>時</span>
+                        <input type="number" id="compHours" value="0" min="0" step="1">
+                    </div>
+                    <div class="time-box">
+                        <span>分</span>
+                        <input type="number" id="compMinutes" value="0" min="0" max="59" step="1">
+                    </div>
+                    <div class="minute-result" id="totalMinutesDisplay">總計 0 分鐘</div>
+                </div>
+                <div style="font-size:0.75rem; color:#3f6b8c; margin-top:6px;">
+                    ※ 下方表格「補休」欄位會自動計算補休金額 = (全薪/240) × (補休倍率) × (分鐘數/60)
+                </div>
+            </div>
+        </div>
+
+        <!-- 右側：完全依照Excel格式的表格 -->
+        <div class="table-panel">
+            <h3>📋 加班費／工資加成／補休對照表 (倍率依「加班費金額」欄計算加班費)</h3>
+            <div class="table-wrapper">
+                <table id="overtimeTable">
+                    <thead>
+                        <tr>
+                            <th>加班／補休項目</th>
+                            <th>加班費金額<br>(倍率)</th>
+                            <th>工資加成</th>
+                            <th>補休<br>(倍率／說明)</th>
+                            <th>時數</th>
+                            <th>加班費金額</th>
+                        </tr>
+                    </thead>
+                    <tbody id="otTableBody">
+                        <!-- JS 動態生成，完全依照 Excel 資料 -->
+                    </tbody>
+                </table>
+            </div>
+            <div class="note-legend">
+                💡 計算公式：加班費 = 全薪 ÷ 240 × (倍率) × 時數 &nbsp;&nbsp;|&nbsp;
+                🌙 夜間加成倍率 = 2/5 (已內建於工資加成)
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ----- 依照使用者提供的 Excel 完整建立項目清單 (加班費金額/工資加成/補休) -----
+    // 欄位說明: name, rateStr(加班費金額倍率), extraStr(工資加成), compStr(補休倍率/文字)
+    const overtimeData = [
+        { name: "排休日到班", rateStr: "1又2/3", extraStr: "", compStr: "" },
+        { name: "排休日到班換補休", rateStr: "2/3", extraStr: "", compStr: "1" },
+        { name: "延長工時(含2小時內)", rateStr: "1又1/3", extraStr: "", compStr: "" },
+        { name: "延長工時(含2小時內)換補休", rateStr: "", extraStr: "", compStr: "1又1/3" },
+        { name: "延長工時(逾2小時)", rateStr: "1又2/3", extraStr: "", compStr: "" },
+        { name: "延長工時(逾2小時)換補休", rateStr: "", extraStr: "", compStr: "1又2/3" },
+        { name: "夜間加成", rateStr: "", extraStr: "2/5", compStr: "" },
+        { name: "國定加班", rateStr: "1又2/3", extraStr: "", compStr: "" },
+        { name: "國定加班換補休", rateStr: "2/3", extraStr: "", compStr: "1" },
+        { name: "國定輪班", rateStr: "", extraStr: "1", compStr: "" },
+        { name: "民俗加班", rateStr: "2", extraStr: "", compStr: "" },
+        { name: "民俗加班換補休", rateStr: "1", extraStr: "", compStr: "1" },
+        { name: "民俗輪班", rateStr: "", extraStr: "1", compStr: "" },
+        { name: "事件補休", rateStr: "", extraStr: "", compStr: "1" },
+        { name: "公差補休", rateStr: "", extraStr: "", compStr: "4小時" },
+        { name: "天災/事變/突發事件加班", rateStr: "1", extraStr: "", compStr: "1" },
+        { name: "天災/事變/突發事件加班換補休", rateStr: "", extraStr: "", compStr: "2" },
+        { name: "天災輪班", rateStr: "1又2/3", extraStr: "", compStr: "" },
+        { name: "天災/事變/突發事件延長工時", rateStr: "2", extraStr: "", compStr: "1" },
+        { name: "其他補休", rateStr: "", extraStr: "", compStr: "1" },
+        { name: "其他加班", rateStr: "", extraStr: "1", compStr: "" },
+        { name: "休息日加班(含2小時內)", rateStr: "1又1/3", extraStr: "", compStr: "" },
+        { name: "休息日加班(逾2小時)", rateStr: "1又2/3", extraStr: "", compStr: "" },
+        { name: "休息日加班(逾8小時)", rateStr: "2又2/3", extraStr: "", compStr: "" },
+        { name: "休息日加班遇天災(含2小時內)", rateStr: "1又1/3", extraStr: "", compStr: "" },
+        { name: "休息日加班遇天災(逾2小時)", rateStr: "1又2/3", extraStr: "", compStr: "" },
+        { name: "休息日加班遇天災(逾8小時)", rateStr: "2又2/3", extraStr: "", compStr: "" },
+        { name: "專案休假到班", rateStr: "1", extraStr: "", compStr: "" },
+        { name: "專案休假到班遇天災(含8小時內)", rateStr: "1又2/3", extraStr: "", compStr: "" }
+    ];
+
+    // 解析分數字串 (支援 "1又2/3", "2/3", "2", "2又2/3", "4小時" 純文字回傳0)
+    function parseFraction(str) {
+        if (!str || str.trim() === "") return 0;
+        str = str.trim();
+        if (str.includes("小時")) return 0; // 僅顯示文字，無法計算
+        if (str.includes("又")) {
+            let parts = str.split("又");
+            let integer = parseFloat(parts[0]) || 0;
+            let frac = parts[1];
+            if (frac.includes("/")) {
+                let [num, den] = frac.split("/").map(Number);
+                return integer + (num / (den || 1));
+            }
+            return integer + (parseFloat(frac) || 0);
+        } else if (str.includes("/")) {
+            let [num, den] = str.split("/").map(Number);
+            return num / (den || 1);
+        } else {
+            return parseFloat(str) || 0;
+        }
+    }
+
+    // 取得全薪 (應發金額)
+    function getTotalSalary() {
+        const grade = parseFloat(document.getElementById('gradePay').value) || 0;
+        const position = parseFloat(document.getElementById('positionPay').value) || 0;
+        const transport = parseFloat(document.getElementById('transport').value) || 0;
+        const license = parseFloat(document.getElementById('license').value) || 0;
+        const maintenance = parseFloat(document.getElementById('maintenance').value) || 0;
+        const mealTaxFree = parseFloat(document.getElementById('mealTaxFree').value) || 0;
+        const mealTaxable = parseFloat(document.getElementById('mealTaxable').value) || 0;
+        const ground1 = parseFloat(document.getElementById('ground1').value) || 0;
+        const ground2 = parseFloat(document.getElementById('ground2').value) || 0;
+        return grade + position + transport + license + maintenance + mealTaxFree + mealTaxable + ground1 + ground2;
+    }
+
+    // 取得補休轉換總分鐘數
+    function getTotalCompMinutes() {
+        let hours = parseFloat(document.getElementById('compHours').value) || 0;
+        let mins = parseFloat(document.getElementById('compMinutes').value) || 0;
+        if (mins >= 60) mins = 59; // 限制
+        if (mins < 0) mins = 0;
+        const total = hours * 60 + mins;
+        document.getElementById('totalMinutesDisplay').innerText = `總計 ${total} 分鐘`;
+        return total;
+    }
+
+    // 更新左側底薪+全薪顯示
+    function updateLeftSummary() {
+        const grade = parseFloat(document.getElementById('gradePay').value) || 0;
+        const position = parseFloat(document.getElementById('positionPay').value) || 0;
+        const base = grade + position;
+        document.getElementById('baseSalaryDisplay').innerText = Math.round(base);
+        const total = getTotalSalary();
+        document.getElementById('totalSalaryDisplay').innerText = Math.round(total);
+    }
+
+    // 計算每小時工資率 (全薪/240)
+    function getHourlyRate() {
+        return getTotalSalary() / 240;
+    }
+
+    // 重新渲染整張表格 (包含加班費金額以及補休金額動態更新)
+    function refreshAllCalculations() {
+        updateLeftSummary();          // 刷新左邊全薪、底薪
+        const hourly = getHourlyRate();
+        const totalMinutes = getTotalCompMinutes();      // 補休分鐘數
+        const compHoursDecimal = totalMinutes / 60;      // 轉換成小時
+
+        const tbody = document.getElementById('otTableBody');
+        const rows = tbody.rows;
+        for (let i = 0; i < rows.length; i++) {
+            const row = rows[i];
+            // 取得該行的 rate (加班費倍率)
+            const rateCell = row.cells[1];
+            const rateNum = parseFloat(rateCell.getAttribute('data-rate-num')) || 0;
+            // 取得補休倍率
+            const compCell = row.cells[3];
+            const compRateNum = parseFloat(compCell.getAttribute('data-comp-num')) || 0;
+
+            // 時數 input
+            const hoursInput = row.cells[4].querySelector('input');
+            let otHours = 0;
+            if (hoursInput && !hoursInput.disabled) {
+                otHours = parseFloat(hoursInput.value) || 0;
+            }
+            // 加班費金額欄位
+            const amountSpan = row.cells[5].querySelector('.amount-value');
+            if (amountSpan) {
+                const otAmount = hourly * rateNum * otHours;
+                amountSpan.innerText = Math.round(otAmount);
+            }
+
+            // 補休欄位內容: 顯示原本補休倍率/文字, 並加上計算出的補休金額 (若分鐘數>0且補休倍率>0)
+            const originalCompText = compCell.getAttribute('data-original-text') || '';
+            let compAmount = 0;
+            if (compRateNum > 0 && totalMinutes > 0) {
+                compAmount = hourly * compRateNum * compHoursDecimal;
+            }
+            // 更新補休欄位的內部html (保留原倍率+顯示金額)
+            let compHtml = `<div class="comp-cell-content">
+                                <span class="comp-badge">${originalCompText || '—'}</span>`;
+            if (compRateNum > 0 && totalMinutes > 0) {
+                compHtml += `<span class="comp-amount">💰補休金額: ${Math.round(compAmount)}</span>`;
+            } else if (compRateNum > 0 && totalMinutes === 0) {
+                compHtml += `<span class="comp-amount" style="opacity:0.6;">輸入分鐘顯示金額</span>`;
+            } else if (compRateNum === 0 && originalCompText && originalCompText !== '—') {
+                compHtml += `<span class="comp-amount" style="background:#f0eef7;">📄 ${originalCompText}</span>`;
+            }
+            compHtml += `</div>`;
+            row.cells[3].innerHTML = compHtml;
+            // 重新綁定data屬性? 不需要, 但保留原有數值
+            row.cells[3].setAttribute('data-comp-num', compRateNum);
+            row.cells[3].setAttribute('data-original-text', originalCompText);
+        }
+    }
+
+    // 建立表格主體 (完全按照 overtimeData 產生, 並且保留rate, extra, comp 原始呈現)
+    function buildTable() {
+        const tbody = document.getElementById('otTableBody');
+        tbody.innerHTML = '';
+        for (let item of overtimeData) {
+            const row = document.createElement('tr');
+
+            // 1. 項目名稱
+            const nameCell = document.createElement('td');
+            nameCell.innerText = item.name;
+            nameCell.style.fontWeight = "500";
+            row.appendChild(nameCell);
+
+            // 2. 加班費金額 (倍率) 欄位
+            const rateCell = document.createElement('td');
+            let rateDisplay = '—';
+            let rateNum = 0;
+            if (item.rateStr && item.rateStr.trim() !== "") {
+                rateDisplay = item.rateStr;
+                rateNum = parseFraction(item.rateStr);
+            }
+            rateCell.innerText = rateDisplay;
+            rateCell.setAttribute('data-rate-num', rateNum);
+            rateCell.className = "rate-badge";
+            row.appendChild(rateCell);
+
+            // 3. 工資加成欄位
+            const extraCell = document.createElement('td');
+            let extraDisplay = (item.extraStr && item.extraStr !== "") ? item.extraStr : '—';
+            extraCell.innerText = extraDisplay;
+            extraCell.className = "extra-badge";
+            row.appendChild(extraCell);
+
+            // 4. 補休欄位 (原始文字)
+            const compCell = document.createElement('td');
+            let originalComp = (item.compStr && item.compStr !== "") ? item.compStr : '—';
+            let compNum = 0;
+            if (item.compStr && item.compStr !== "" && !item.compStr.includes("小時")) {
+                compNum = parseFraction(item.compStr);
+            } else if (item.compStr && item.compStr.includes("小時")) {
+                compNum = 0; // 公差補休等文字不計算倍率
+            }
+            compCell.setAttribute('data-comp-num', compNum);
+            compCell.setAttribute('data-original-text', originalComp);
+            // 初始顯示純文字
+            compCell.innerHTML = `<div class="comp-cell-content"><span class="comp-badge">${originalComp}</span></div>`;
+            row.appendChild(compCell);
+
+            // 5. 時數輸入欄位 (只有當加班費金額倍率 >0 或工資加成有值時? 但依邏輯有rateStr才可輸入)
+            const hoursCell = document.createElement('td');
+            const hourInput = document.createElement('input');
+            hourInput.type = 'number';
+            hourInput.min = '0';
+            hourInput.step = '0.5';
+            hourInput.value = '0';
+            hourInput.className = 'hours-input';
+            // 如果 rateNum 為0 且 rateStr 為空 (無倍率) 則禁用時數輸入, 無法算加班費
+            const hasValidRate = (item.rateStr && item.rateStr.trim() !== "");
+            if (!hasValidRate) {
+                hourInput.disabled = true;
+                hourInput.placeholder = '無倍率';
+            } else {
+                hourInput.addEventListener('input', () => refreshAllCalculations());
+            }
+            hoursCell.appendChild(hourInput);
+            row.appendChild(hoursCell);
+
+            // 6. 加班費金額結果欄位
+            const amountCell = document.createElement('td');
+            const amountSpan = document.createElement('span');
+            amountSpan.className = 'amount-value';
+            amountSpan.innerText = '0';
+            amountCell.appendChild(amountSpan);
+            row.appendChild(amountCell);
+
+            tbody.appendChild(row);
+        }
+    }
+
+    // 綁定左側所有薪資輸入 + 分鐘轉換輸入事件
+    function bindLeftEvents() {
+        const leftInputs = document.querySelectorAll('.salary-panel input[type="number"]');
+        leftInputs.forEach(inp => {
+            inp.addEventListener('input', () => refreshAllCalculations());
+        });
+        // 補休時分輸入
+        const hourComp = document.getElementById('compHours');
+        const minComp = document.getElementById('compMinutes');
+        const updateMinutes = () => {
+            let mins = parseFloat(minComp.value) || 0;
+            if (mins > 59) minComp.value = 59;
+            if (mins < 0) minComp.value = 0;
+            refreshAllCalculations();
+        };
+        hourComp.addEventListener('input', updateMinutes);
+        minComp.addEventListener('input', updateMinutes);
+        // 增加上下按鍵效果 (原生number已有)
+    }
+
+    // 額外處理夜間加成提示文字隱藏: 閃電符號段落隱藏 -> 需求2: 隱藏夜間加成倍率那一段(之前左側的閃電符號)
+    // 因為新版本已移除閃電符號段落, 滿足需求
+
+    // 初始化
+    window.addEventListener('DOMContentLoaded', () => {
+        buildTable();          // 依照excel結構建立完整表格
+        bindLeftEvents();     // 綁定所有輸入事件
+        refreshAllCalculations(); // 初始計算全薪、補休金額、加班費
+    });
+</script>
+</body>
+</html>
